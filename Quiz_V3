@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrepreneurial Path Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F5EFE7; /* Light beige background */
+        }
+        .quiz-container {
+            transition: opacity 0.5s ease-in-out;
+        }
+        .result-card {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            border: 1px solid #EAE0D5;
+        }
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            border-color: #A96F62; /* Muted red accent */
+        }
+        .primary-btn {
+            background-color: #1E2A78; /* Dark blue */
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px 0 rgba(30, 42, 120, 0.3);
+        }
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px 0 rgba(30, 42, 120, 0.4);
+        }
+        .option-btn {
+            background-color: #FFFFFF;
+            border: 1px solid #EAE0D5; /* Light grey/beige border */
+            color: #3d3d3d;
+            transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+        }
+        .option-btn:hover {
+            transform: scale(1.02);
+            background-color: #EAE0D5;
+            border-color: #A96F62;
+        }
+        .progress-bar-inner {
+            transition: width 0.5s ease-in-out;
+            background-color: #1E2A78; /* Dark blue */
+        }
+        .heading-text {
+            color: #1E2A78; /* Dark blue */
+        }
+        .accent-text {
+            color: #A96F62; /* Muted red */
+        }
+    </style>
+</head>
+<body class="text-gray-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-2xl mx-auto bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-[#EAE0D5] p-6 md:p-10">
+        
+        <div id="welcome-screen">
+            <h1 class="text-4xl md:text-5xl font-bold text-center heading-text mb-4">A New Chapter for <span class="accent-text">You</span></h1>
+            <p class="text-center text-gray-600 mb-10 text-lg">Answer these questions to start your entrepreneurial journey and find your successor path.</p>
+            <button id="start-btn" class="w-full primary-btn font-bold py-4 px-6 rounded-lg text-xl shadow-lg">Start Your Journey</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div id="progress-container" class="w-full bg-[#EAE0D5] rounded-full h-2.5 mb-8">
+                <div id="progress-bar" class="h-2.5 rounded-full progress-bar-inner" style="width: 0%"></div>
+            </div>
+            <div id="question-container">
+                </div>
+        </div>
+
+        <div id="results-screen" class="hidden text-center">
+             <h2 class="text-4xl md:text-5xl font-bold heading-text mb-4">Your Recommended Path</h2>
+             <p class="text-gray-600 mb-10 text-lg">Based on your answers, here are the entrepreneurial fields that seem to align best with you.</p>
+            <div id="results-container" class="space-y-6">
+                </div>
+            <button id="restart-btn" class="mt-12 primary-btn font-bold py-3 px-8 rounded-lg shadow-lg">Take Again</button>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = {
+            'start': {
+                question: "What's your primary driver to start a business?",
+                answers: [
+                    { text: "Building something new and innovative.", points: { tech: 2 }, next: 'q2_tech_creative' },
+                    { text: "Creating a positive impact on the world.", points: { social: 2 }, next: 'q2_impact_focus' },
+                    { text: "Achieving financial freedom and expertise.", points: { consulting: 1, service: 1 }, next: 'q2_business_model' },
+                    { text: "Connecting with customers through great products.", points: { ecommerce: 2 }, next: 'q2_product_focus' },
+                ]
+            },
+            // --- Tech Path ---
+            'q2_tech_creative': {
+                question: "When you build, do you prefer logic or aesthetics?",
+                answers: [
+                    { text: "Logic and systems. I love solving complex puzzles.", points: { tech: 3 }, next: 'q3_tech_type' },
+                    { text: "Aesthetics and storytelling. I love creating a vibe.", points: { creative: 3 }, next: 'q3_creative_medium' },
+                ]
+            },
+            'q3_tech_type': {
+                question: "What kind of tech problems excite you most?",
+                answers: [
+                    { text: "Improving efficiency for other businesses (B2B).", points: { tech: 2 }, next: 'q4_tech_scale' },
+                    { text: "Creating delightful experiences for consumers (B2C).", points: { tech: 2 }, next: 'q4_tech_scale' },
+                ]
+            },
+            'q4_tech_scale': {
+                question: "Do you prefer building for a niche audience or the mass market?",
+                answers: [
+                    { text: "Niche audience with specific needs.", points: { tech: 1, consulting: 1 }, next: 'q5_funding' },
+                    { text: "Mass market with broad appeal.", points: { tech: 2 }, next: 'q5_funding' },
+                ]
+            },
+            
+            // --- Creative Path ---
+             'q3_creative_medium': {
+                question: "What's your preferred creative medium?",
+                answers: [
+                    { text: "Visuals: design, video, branding.", points: { creative: 3 }, next: 'q4_creative_model' },
+                    { text: "Words: writing, marketing copy, content.", points: { creative: 2, consulting: 1 }, next: 'q4_creative_model' },
+                ]
+            },
+            'q4_creative_model': {
+                question: "Do you prefer working for clients or building your own brand?",
+                answers: [
+                    { text: "For clients, on a project-by-project basis.", points: { creative: 2, service: 1 }, next: 'q5_work_style' },
+                    { text: "Building my own content platform or product line.", points: { creative: 2, ecommerce: 1 }, next: 'q5_risk' },
+                ]
+            },
+
+            // --- Social Impact Path ---
+            'q2_impact_focus': {
+                question: "How do you want to create that impact?",
+                answers: [
+                    { text: "Through a mission-driven, for-profit company.", points: { social: 3 }, next: 'q3_social_area' },
+                    { text: "By providing direct, helpful services to my community.", points: { service: 3 }, next: 'q3_service_type' },
+                ]
+            },
+            'q3_social_area': {
+                question: "Which impact area calls to you most?",
+                answers: [
+                    { text: "Environmental sustainability.", points: { social: 2 }, next: 'q4_social_model' },
+                    { text: "Education or social justice.", points: { social: 2 }, next: 'q4_social_model' },
+                ]
+            },
+            'q4_social_model': {
+                question: "Are you more hands-on or a systems-builder?",
+                answers: [
+                    { text: "Hands-on, working directly with the cause.", points: { social: 1, service: 1 }, next: 'q5_work_style' },
+                    { text: "Building a scalable platform or product to help.", points: { social: 2, tech: 1 }, next: 'q5_risk' },
+                ]
+            },
+
+            // --- Service / Consulting / E-commerce Path ---
+            'q2_business_model': {
+                question: "What kind of business model appeals more?",
+                answers: [
+                    { text: "Selling my expertise and advice.", points: { consulting: 3 }, next: 'q3_consulting_field' },
+                    { text: "Providing a skilled, tangible service.", points: { service: 3 }, next: 'q3_service_type' },
+                ]
+            },
+             'q3_consulting_field': {
+                question: "What area of expertise would you focus on?",
+                answers: [
+                    { text: "Business strategy and growth.", points: { consulting: 2 }, next: 'q4_client_interaction' },
+                    { text: "Personal development or life coaching.", points: { consulting: 2 }, next: 'q4_client_interaction' },
+                ]
+            },
+             'q3_service_type': {
+                question: "What kind of service business?",
+                answers: [
+                    { text: "A skilled trade (e.g., construction, design).", points: { service: 2 }, next: 'q4_client_interaction' },
+                    { text: "Event planning or hospitality.", points: { service: 2, creative: 1 }, next: 'q4_client_interaction' },
+                ]
+            },
+            'q2_product_focus': {
+                question: "Are you more interested in the product itself, or the brand around it?",
+                answers: [
+                    { text: "The product. Sourcing, quality, and logistics.", points: { ecommerce: 2 }, next: 'q3_ecommerce_type' },
+                    { text: "The brand. Marketing, community, and storytelling.", points: { creative: 2, ecommerce: 1 }, next: 'q3_creative_medium' },
+                ]
+            },
+            'q3_ecommerce_type': {
+                question: "Physical or digital products?",
+                answers: [
+                    { text: "Physical products that people can hold and use.", points: { ecommerce: 2 }, next: 'q4_client_interaction' },
+                    { text: "Digital products like courses or templates.", points: { ecommerce: 1, consulting: 1 }, next: 'q4_client_interaction' },
+                ]
+            },
+            
+            // --- Universal Mid-Quiz Questions ---
+            'q4_client_interaction': {
+                question: "How do you feel about direct client/customer interaction?",
+                answers: [
+                    { text: "I love it. It's the best part of the job.", points: { service: 2, consulting: 1 }, next: 'q5_work_style' },
+                    { text: "I prefer to focus on the product/system.", points: { tech: 1, ecommerce: 1 }, next: 'q5_risk' },
+                ]
+            },
+            
+            // --- Universal Late-Quiz Questions ---
+            'q5_funding': {
+                question: "How do you feel about seeking venture capital?",
+                answers: [
+                    { text: "It's essential for the high-growth vision I have.", points: { tech: 2 }, next: 'q6_team' },
+                    { text: "I'd prefer to bootstrap or grow organically.", points: { service: 1, creative: 1, ecommerce: 1 }, next: 'q6_team' },
+                ]
+            },
+            'q5_risk': {
+                question: "What's your tolerance for risk?",
+                answers: [
+                    { text: "High risk, high reward. I'm all in.", points: { tech: 3 }, next: 'q6_team' },
+                    { text: "Calculated risks with a clear path to profit.", points: { ecommerce: 2, consulting: 1 }, next: 'q6_team' },
+                    { text: "I'm more motivated by impact than financial risk.", points: { social: 2 }, next: 'q6_team' },
+                    { text: "I like to build things steadily over time.", points: { service: 2, creative: 1 }, next: 'q6_team' },
+                ]
+            },
+            'q5_work_style': {
+                question: "How do you prefer to work?",
+                answers: [
+                    { text: "Independently, with creative freedom.", points: { creative: 2, consulting: 1 }, next: 'q6_team' },
+                    { text: "Directly with clients to solve their problems.", points: { consulting: 2, service: 2 }, next: 'q6_team' },
+                    { text: "In a fast-paced, ever-changing environment.", points: { tech: 2 }, next: 'q6_team' },
+                    { text: "Collaboratively on mission-driven projects.", points: { social: 2 }, next: 'q6_team' },
+                ]
+            },
+            'q6_team': {
+                question: "What is your ideal team size?",
+                answers: [
+                    { text: "Just me, or a very small, tight-knit team.", points: { creative: 1, consulting: 1 }, next: 'q7_day_to_day' },
+                    { text: "A growing team that I can lead and manage.", points: { tech: 1, ecommerce: 1, social: 1 }, next: 'q7_day_to_day' },
+                ]
+            },
+            'q7_day_to_day': {
+                question: "What does your ideal day-to-day work involve?",
+                answers: [
+                    { text: "Deep work, strategy, and building.", points: { tech: 2, creative: 1 }, next: 'end' },
+                    { text: "Sales, networking, and relationship building.", points: { consulting: 2, service: 1 }, next: 'end' },
+                    { text: "Managing operations and optimizing processes.", points: { ecommerce: 2, service: 1 }, next: 'end' },
+                    { text: "Creating content and engaging a community.", points: { creative: 2, social: 1 }, next: 'end' },
+                ]
+            }
+        };
+
+        const fieldDescriptions = {
+            tech: {
+                title: "Tech Innovator",
+                description: "You're a systems-thinker drawn to creating scalable solutions for big problems. This path involves high risks and high rewards, focusing on software, apps, or groundbreaking hardware.",
+                examples: "SaaS platforms, mobile apps, AI development.",
+                detailed_suggestions: [
+                    "Develop a niche B2B SaaS tool that automates a common business process (e.g., project management for small construction firms).",
+                    "Launch a mobile app that uses gamification to help people with a specific health or wellness goal.",
+                    "Build an AI-powered content creation tool for a specific industry like real estate or travel."
+                ]
+            },
+            ecommerce: {
+                title: "E-commerce Brand Builder",
+                description: "You have a knack for understanding what consumers want and how to market to them. This field is perfect for those who enjoy branding, logistics, and the fast-paced world of online sales.",
+                examples: "Direct-to-consumer brands, curated marketplaces.",
+                detailed_suggestions: [
+                    "Create a direct-to-consumer brand for a niche product (e.g., sustainable home goods, specialty coffee).",
+                    "Build a curated dropshipping store focusing on a specific aesthetic or hobby, like vintage-inspired home decor.",
+                    "Develop and sell digital products like e-books, printable art, or design templates."
+                ]
+            },
+            creative: {
+                title: "Creative Director",
+                description: "You're a natural creator with a talent for design, writing, or media. This path allows you to monetize your artistic skills by providing creative services or building your own content platform.",
+                examples: "Marketing agency, design studio, content creation.",
+                detailed_suggestions: [
+                    "Start a boutique branding and design studio for small businesses.",
+                    "Launch a high-value newsletter or podcast in a niche area of interest.",
+                    "Offer video production services for local businesses or social media influencers."
+                ]
+            },
+            social: {
+                title: "Social Entrepreneur",
+                description: "You are driven by a strong sense of purpose and want your business to be a force for good. This path combines business principles with a mission to create positive social or environmental change.",
+                examples: "Ethical fashion brands, B-Corporations, non-profits.",
+                detailed_suggestions: [
+                    "Found a sustainable CPG (consumer packaged goods) company that donates a portion of profits to an environmental cause.",
+                    "Create a tech platform that connects volunteers with local non-profit organizations.",
+                    "Start a community-focused co-op or a local business that provides vocational training for underserved communities."
+                ]
+            },
+            consulting: {
+                title: "Expert Consultant / Coach",
+                description: "You're an expert in your field and enjoy sharing your knowledge to help others succeed. This path is ideal for those who excel at strategy, problem-solving, and building client relationships.",
+                examples: "Business consulting, life coaching, financial advisory.",
+                detailed_suggestions: [
+                    "Become a fractional CMO or COO for startups, providing high-level strategy without the full-time commitment.",
+                    "Launch a coaching business focused on a specific demographic, like career coaching for recent graduates.",
+                    "Offer specialized consulting services, such as helping businesses improve their cybersecurity posture or streamline their logistics."
+                ]
+            },
+            service: {
+                title: "Service Professional",
+                description: "You enjoy providing tangible, high-quality services to meet specific client needs. This path is great for building a stable business with strong local or community ties based on your skills.",
+                examples: "Skilled trades, event planning, real estate.",
+                detailed_suggestions: [
+                    "Start a specialized home service company (e.g., custom carpentry, smart home installation).",
+                    "Open a niche event planning business focusing on corporate retreats or themed parties.",
+                    "Launch a real estate business specializing in a specific type of property, like commercial real estate or vacation rentals."
+                ]
+            }
+        };
+
+        // NEW: Base valuations for each path
+        const baseValuations = {
+            tech: 1000000,
+            ecommerce: 150000,
+            creative: 75000,
+            social: 120000,
+            consulting: 90000,
+            service: 80000
+        };
+
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionContainer = document.getElementById('question-container');
+        const resultsContainer = document.getElementById('results-container');
+        const progressBar = document.getElementById('progress-bar');
+        
+        let questionPath = [];
+        let scores = { tech: 0, ecommerce: 0, creative: 0, social: 0, consulting: 0, service: 0 };
+        // NEW: Valuations object to track changes
+        let valuations = { ...baseValuations };
+
+        startBtn.addEventListener('click', startQuiz);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        function startQuiz() {
+            welcomeScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            resultsScreen.classList.add('hidden');
+            questionPath = [];
+            scores = { tech: 0, ecommerce: 0, creative: 0, social: 0, consulting: 0, service: 0 };
+            // NEW: Reset valuations to base
+            valuations = { ...baseValuations };
+            showQuestion('start');
+        }
+        
+        function restartQuiz() {
+            resultsScreen.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+        }
+
+        function showQuestion(questionId) {
+            questionPath.push(questionId);
+            const questionData = quizData[questionId];
+            
+            // Average path of 8 questions for progress bar
+            const progress = Math.min(((questionPath.length - 1) / 8) * 100, 100);
+            progressBar.style.width = `${progress}%`;
+
+            questionContainer.innerHTML = '';
+            questionContainer.style.opacity = 0;
+
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            
+            const questionText = document.createElement('h2');
+            questionText.className = 'text-2xl md:text-3xl font-semibold text-center heading-text mb-8';
+            questionText.textContent = questionData.question;
+            card.appendChild(questionText);
+
+            const optionsGrid = document.createElement('div');
+            optionsGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+            
+            questionData.answers.forEach(answer => {
+                const button = document.createElement('button');
+                button.className = 'option-btn w-full p-4 rounded-lg text-left';
+                button.textContent = answer.text;
+                button.onclick = () => selectAnswer(answer.points, answer.next);
+                optionsGrid.appendChild(button);
+            });
+            
+            card.appendChild(optionsGrid);
+            questionContainer.appendChild(card);
+            
+            setTimeout(() => {
+                questionContainer.style.opacity = 1;
+            }, 100);
+        }
+
+        function selectAnswer(points, nextQuestionId) {
+            for (const field in points) {
+                if (scores.hasOwnProperty(field)) {
+                    scores[field] += points[field];
+                    // NEW: Dynamically update valuation based on points
+                    // This creates a more personalized valuation
+                    valuations[field] += points[field] * 5000; // Example: Add 5k for each point
+                }
+            }
+
+            if (nextQuestionId === 'end') {
+                showResults();
+            } else {
+                showQuestion(nextQuestionId);
+            }
+        }
+
+        // NEW: Function to generate detailed results
+        function getDetailedResults() {
+            const sortedScores = Object.entries(scores).sort(([, a], [, b]) => b - a);
+            const topResults = sortedScores.slice(0, 2);
+
+            let resultsHTML = '';
+            topResults.forEach(([field, score]) => {
+                if (score > 0) {
+                    const fieldInfo = fieldDescriptions[field];
+                    const estimatedValuation = valuations[field];
+                    const formattedValuation = new Intl.NumberFormat('en-US', {
+                        style: 'currency',
+                        currency: 'USD',
+                        maximumFractionDigits: 0
+                    }).format(estimatedValuation);
+                    
+                    resultsHTML += `
+                        <div class="result-card bg-white p-6 rounded-lg shadow-lg text-left">
+                            <h3 class="text-2xl font-bold heading-text mb-2">${fieldInfo.title}</h3>
+                            <p class="text-gray-700 mb-4">${fieldInfo.description}</p>
+                            
+                            <hr class="border-t border-[#EAE0D5] my-4">
+                            
+                            <div class="mb-4">
+                                <h4 class="text-lg font-semibold text-gray-800">Estimated Valuation Potential:</h4>
+                                <p class="text-xl font-bold accent-text">${formattedValuation}</p>
+                            </div>
+
+                            <div class="mb-4">
+                                <h4 class="text-lg font-semibold text-gray-800">Your Strengths:</h4>
+                                <ul class="list-disc list-inside text-gray-600 space-y-1 pl-4">
+                                    <li>Based on your answers, you excel at **${field}** activities.</li>
+                                    <li>You have a natural inclination for **${fieldInfo.examples}**.</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <h4 class="text-lg font-semibold text-gray-800">Possible Next Steps:</h4>
+                                <ul class="list-disc list-inside text-gray-600 space-y-1 pl-4">
+                                    ${fieldInfo.detailed_suggestions.map(suggestion => `<li>${suggestion}</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            if (resultsHTML === '') {
+                 resultsHTML = `<p class="text-gray-600">It seems we couldn't determine a clear path. Try retaking the quiz and choosing the answers that resonate most with you!</p>`;
+            }
+
+            return resultsHTML;
+        }
+
+        function showResults() {
+            progressBar.style.width = '100%';
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            resultsContainer.innerHTML = '';
+
+            const detailedResults = getDetailedResults();
+            resultsContainer.innerHTML = detailedResults;
+        }
+    </script>
+</body>
+</html>
